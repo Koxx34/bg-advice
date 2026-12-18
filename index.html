@@ -1,0 +1,127 @@
+<!doctype html><html lang="fr"><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Pioche • BG Advice</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:20px;max-width:1090px;background:#faf7ef;color:#192f31;font:16px system-ui}header,nav,section,footer,.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:20px}strong{font: bold 30px Georgia}button,input,select,.file{font:inherit;color:inherit;background:white;border:1px solid #dadcd3;border-radius:12px;padding:11px;max-width:100%}button,.file,select{cursor:pointer}button:hover,.file:hover{border-color:#14766c}.active,.main{background:#154f47;color:white}aside{background:#113f3d;color:#fff9eb;padding:28px;border-radius:24px;position:relative;overflow:hidden}aside:after{content:"⚄";position:absolute;right:5%;top:-54px;font:230px Georgia;color:#ffbe69;transform:rotate(15deg)}h1,h2{font-family:Georgia;margin:0 0 10px}h1{font-size:clamp(30px,5vw,47px)}aside p{max-width:72%;line-height:1.55}aside button{background:#ffbf69;color:#173330;border:none;font-weight:bold}section,footer{margin:20px 0}#q{flex:1;min-width:170px}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,312px),1fr));gap:16px}article{display:flex;flex-direction:column;background:white;border:1px solid #e6e2d9;border-radius:19px;padding:18px;gap:13px}article p{margin:0;line-height:1.5;font-size:14px}small,footer,#info{color:#536662;font-size:14px}i{background:var(--c);color:white;display:grid;place-items:center;width:49px;height:56px;font:32px Georgia;border-radius:6px;box-shadow:inset 5px 0 #0002,inset 0 -4px #0002}h2{font-size:23px;margin:0;flex:1;overflow-wrap:anywhere}span{background:#f3f1ea;border-radius:7px;padding:5px 8px;font-size:13px}article .row:last-child{margin-top:auto}a{color:#17665c}#info{margin-bottom:15px}dialog{border:none;border-radius:18px;width:min(420px,95vw)}dialog input{width:100%;margin-bottom:8px}dialog::backdrop{background:#10282799}@media(max-width:700px){aside:after{display:none}aside p{max-width:none}body{padding:12px}nav button{font-size:14px;padding:9px}aside{padding:19px}section>*{flex:auto}}
+</style>
+<header><strong>⚄ Pioche</strong><nav id="tabs"></nav></header>
+<aside><h1 id="title"></h1><p id="hint"></p><button id="wow">✦ Étonne-moi</button> <button id="night">⚀ Ce soir</button></aside>
+<section><input id="q" type=search aria-label="Recherche" placeholder="Titre, thème, mécanique…"><select id="people" aria-label="Joueurs"><option value="">Joueurs</option></select><select id="time" aria-label="Durée"><option value="">Durée max.</option></select><button id="add">＋ Créer une fiche</button></section>
+<div id="info" role=status></div><main id="grid"></main>
+<footer>Sur ce navigateur uniquement <button id="backup">Exporter</button><label class=file>Importer JSON<input hidden type=file id="restore" accept=".json"></label><a href="https://boardgamegeek.com/">BoardGameGeek ↗</a></footer>
+<dialog id="modal"><form id="form"><h2>Ajouter à ma ludothèque</h2><br>
+Titre<input required maxlength=100 name="game">Joueurs minimum<input name="lo" required type=number min=1 value=2>Joueurs maximum<input name="hi" required type=number min=1 value=4>Durée en minutes<input name="mins" required type=number min=1 value=30>Âge minimum<input name="age" required type=number min=0 value=8>Caractéristiques séparées par des virgules<input required name="tags" placeholder="cartes, stratégie, nature"><button class=main>Ajouter</button> <button type=button onclick="modal.close()">Annuler</button></form></dialog>
+<script>
+const base=`Azul|2 4 45 8|tuiles,abstrait,draft
+Dixit|3 6 30 8|ambiance,imagination,images
+Wingspan|1 5 70 10|nature,cartes,moteur
+Les Aventuriers du Rail|2 5 60 8|réseau,collection,cartes
+Cascadia|1 4 45 10|nature,tuiles,draft
+Carcassonne|2 5 45 7|tuiles,territoire,médiéval
+Kingdomino|2 4 20 8|tuiles,draft,médiéval
+Patchwork|2 2 30 8|tuiles,abstrait,duel
+Sagrada|1 4 45 14|dés,draft,abstrait
+Splendor|2 4 30 10|moteur,collection,cartes
+7 Wonders|3 7 30 10|draft,cartes,civilisation
+7 Wonders Duel|2 2 30 10|draft,duel,civilisation
+Harmonies|1 4 45 10|nature,abstrait,placement
+Everdell|1 4 80 13|nature,ouvriers,moteur
+Ark Nova|1 4 150 14|nature,cartes,gestion
+Terraforming Mars|1 5 120 12|espace,gestion,moteur
+Dune Imperium|1 4 120 14|espace,ouvriers,deckbuilding
+Dominion|2 4 30 13|deckbuilding,cartes,médiéval
+Clank!|2 4 60 12|deckbuilding,aventure,risque
+Catan|3 4 120 10|échanges,dés,réseau
+Agricola|1 5 150 12|ouvriers,gestion,ferme
+Brass Birmingham|2 4 120 14|réseau,gestion,industrie
+Root|2 4 90 10|territoire,asymétrie,conflit
+Scythe|1 5 115 14|territoire,asymétrie,moteur
+Risk|2 6 120 10|territoire,dés,conflit
+Pandemic|2 4 45 8|coopération,cartes,crise
+L’Île interdite|2 4 30 10|coopération,aventure,crise
+The Crew|2 5 20 10|coopération,plis,espace
+Hanabi|2 5 25 8|coopération,cartes,déduction
+Sky Team|2 2 20 12|coopération,dés,aviation
+Spirit Island|1 4 120 13|coopération,asymétrie,territoire
+MicroMacro Crime City|1 4 45 10|coopération,enquête,observation
+Mysterium|2 7 45 10|coopération,images,enquête
+Just One|3 7 20 8|coopération,ambiance,mots
+Codenames|2 8 15 14|équipes,mots,déduction
+Concept|4 12 40 10|images,imagination,ambiance
+Time’s Up!|4 12 45 12|équipes,mime,ambiance
+Les Loups-Garous de Thiercelieux|8 18 30 10|bluff,déduction,ambiance
+Skull|3 6 30 10|bluff,risque,ambiance
+Love Letter|2 4 20 10|bluff,déduction,cartes
+Dobble|2 8 15 6|observation,rapidité,ambiance
+Jungle Speed|2 10 15 7|rapidité,adresse,observation
+Kluster|1 4 15 14|adresse,abstrait,aimants
+Jenga|1 10 20 6|adresse,risque,construction
+Zombie Kidz Évolution|2 4 15 7|coopération,aventure,évolutif
+Dragomino|2 4 15 5|tuiles,collection,dragons
+Sushi Go!|2 5 15 8|draft,collection,cartes
+6 qui prend !|2 10 45 8|cartes,risque,simultané
+Skyjo|2 8 30 8|cartes,risque,mémoire
+Trio|3 6 15 7|cartes,mémoire,déduction
+Faraway|2 6 30 10|cartes,collection,simultané
+Sea Salt & Paper|2 4 45 10|cartes,collection,risque
+Jaipur|2 2 30 12|cartes,échanges,duel
+Schotten Totten|2 2 20 8|duel,cartes,territoire
+Hive|2 2 20 9|duel,abstrait,placement
+King of Tokyo|2 6 30 8|dés,conflit,risque
+Welcome To|1 100 25 10|simultané,construction,écriture
+Très Futé|1 4 30 8|dés,écriture,combinaisons
+Heat|1 6 60 10|course,cartes,risque
+Flamme Rouge|2 4 45 8|course,cartes,simultané`.split('\n').map(s=>{let [n,m,t]=s.split('|');return [n,...m.split(' ').map(Number),t]})
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]|[^a-z0-9]/g,''),esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+let data=JSON.parse(localStorage.pioche||'{"games":[],"own":{},"wish":[]}'),mode=0,last='',limit=24
+const labels=['Catalogue','Pour toi','Mes jeux','Envies','Étonne-moi','Ce soir']
+for(let n=1;n<=18;n++)people.add(new Option(n+' joueur'+(n>1?'s':''),n))
+for(let n of [15,30,45,60,90,120,180])time.add(new Option(n+' min',n))
+function go(i){mode=i;q.value='';limit=24;render()}
+function save(){try{localStorage.pioche=JSON.stringify(data)}catch{alert('Stockage indisponible. Exporte tes données avant de quitter.')}render()}
+const tags=g=>g[5].split(',').map(s=>s.trim())
+function similarity(a,b){
+ let shared=tags(a).filter(t=>tags(b).map(norm).includes(norm(t)))
+ return .7*shared.length/Math.sqrt(tags(a).length*tags(b).length)+.18*Math.min(a[3],b[3])/Math.max(a[3],b[3])+.12*Math.min(a[2],b[2])/Math.max(a[2],b[2])
+}
+function render(){
+ let {own,wish,games}=data,all=base.concat(games),has=g=>Object.hasOwn(own,g[0]),mine=all.filter(has),rated=mine.filter(g=>own[g[0]]),likes=rated.filter(g=>own[g[0]]>=6),refs=likes.length?likes:mine
+ tabs.replaceChildren(...labels.slice(0,4).map((s,i)=>{let b=document.createElement('button');b.textContent=s+(i===2?' · '+mine.length:'');b.className=i===mode?'active':'';b.onclick=()=>go(i);return b}))
+ document.getElementById('title').textContent=['À quoi on joue ?','Tes prochaines parties','Ma ludothèque','À essayer','Hors de tes habitudes','On sort quelle boîte ?'][mode]
+ hint.textContent=[rated.length?rated.length+' jeu(x) noté(s). Découvre tes suggestions dans « Pour toi ».':'Ajoute tes jeux et note-les sur 10 pour découvrir des idées qui te ressemblent.',rated.length?'Tes bonnes notes favorisent les jeux similaires. Les mauvaises les font reculer.':'Sélection de départ. Note tes jeux pour personnaliser ce classement.','Modifie tes notes ici. Utilise « Ce soir » pour tirer un jeu au sort.','Les jeux que tu as envie de découvrir.',refs.length?'Une pioche parmi les jeux les plus éloignés de '+(likes.length?'tes favoris.':'ta collection.'):'Pioche aléatoire. Ajoute tes jeux pour chercher le décalage.','Tirage dans ta collection selon les filtres choisis.'][mode]
+ let list=all.filter(g=>[true,!has(g),has(g),wish.includes(g[0]),!has(g),has(g)][mode]&&(!people.value||g[1]<=+people.value&&g[2]>=+people.value)&&(!time.value||g[3]<=+time.value)&&norm(g[0]+g[5]).includes(norm(q.value)))
+ let score=g=>mode===4?refs.reduce((v,r)=>Math.max(v,similarity(g,r)),0):rated.reduce((v,r)=>v+(own[r[0]]-5.5)*similarity(g,r),0)
+ if(mode===1||mode===4)list=list.map(g=>[g,score(g)]).sort((a,b)=>(a[1]-b[1])*(mode===4?1:-1)).map(x=>x[0])
+ info.textContent=list.length?list.length+' jeu(x) compatible(s) sur '+all.length:'Aucun résultat. Essaie de retirer un filtre ou ajoute un jeu.'
+ if(mode>=4&&list.length){let pool=mode===4&&refs.length?list.slice(0,Math.max(2,Math.ceil(list.length*.15))):list
+ if(pool.length>1)pool=pool.filter(g=>g[0]!==last)
+ list=[pool[Math.floor(Math.random()*pool.length)]];last=list[0][0]}
+ grid.replaceChildren()
+ for(let g of list.slice(0,limit)){
+ let [n,l,h,m,a,t,id]=g,card=document.createElement('article'),i=[...n].reduce((x,c)=>x+c.charCodeAt(0),0)%6
+ let reason=''
+ if(mode===1&&likes.length){let r=likes.slice().sort((a,b)=>similarity(g,b)*(own[b[0]]-5.5)-similarity(g,a)*(own[a[0]]-5.5))[0],common=tags(g).filter(s=>tags(r).map(norm).includes(norm(s)))
+ reason=common.length?'Comme '+r[0]+' ('+own[r[0]]+'/10) · '+common.join(', '):'Autre style à explorer'}
+ if(mode===4&&refs.length){let fresh=tags(g).filter(s=>!refs.some(r=>tags(r).map(norm).includes(norm(s))))
+ reason=fresh.length?'Nouveau pour toi dans cette sélection · '+fresh.join(', '):'Une autre combinaison de tes mécaniques.'}
+ card.innerHTML='<div class=row><i style="--c:'+['#17665c','#ba5138','#51538a','#246886','#85527a','#94611f'][i]+'">'+['◈','✷','♞','◒','♜','✦'][i]+'</i><h2>'+esc(n)+'</h2></div><small>'+(l===h?l:l+'–'+h)+' joueurs · '+m+' min · '+a+' ans et +</small><div class=row>'+tags(g).map(s=>'<span>'+esc(s)+'</span>').join('')+'</div>'+(reason?'<p>'+esc(reason)+'</p>':'')+'<p><a target="_blank" rel="noopener" href="https://boardgamegeek.com/'+(id?'boardgame/'+Number(id):'geeksearch.php?action=search&objecttype=boardgame&q='+encodeURIComponent(n))+'">BGG ↗</a></p>'
+ let row=document.createElement('div');row.className='row'
+ function btn(label,fn){let b=document.createElement('button');b.textContent=label;b.onclick=fn;row.append(b);return b}
+ if(has(g)){let s=document.createElement('select');s.ariaLabel='Note de '+n;for(let j=0;j<=10;j++)s.add(new Option(j?j+'/10':'À noter',j));s.value=own[n];s.onchange=()=>{own[n]=+s.value;save()};row.append(s);btn('Retirer',()=>{if(confirm('Retirer '+n+' et sa note ?')){delete own[n];save()}})}
+ else{btn('＋ Je le possède',()=>{own[n]=0;data.wish=wish.filter(x=>x!==n);save()}).className='main';btn(wish.includes(n)?'♥ Envie':'♡ Envie',()=>{data.wish=wish.includes(n)?wish.filter(x=>x!==n):wish.concat(n);save()})}
+ card.append(row);grid.append(card)}
+ if(list.length>limit){let b=document.createElement('button');b.textContent='Afficher la suite';b.onclick=()=>{limit+=24;render()};grid.append(b)}
+}
+wow.onclick=()=>go(4);night.onclick=()=>go(5)
+q.oninput=people.onchange=time.onchange=()=>{limit=24;render()}
+add.onclick=()=>modal.showModal()
+form.onsubmit=e=>{e.preventDefault();let [n,l,h,m,a,t]=Array.from(new FormData(form).values(),s=>s.trim())
+ if(!n||n==='__proto__'||!t||+l>+h||base.concat(data.games).some(g=>norm(g[0])===norm(n)))return alert('Vérifie le titre, les doublons, les joueurs et les caractéristiques.')
+ data.games.unshift([n,+l,+h,+m,+a,t]);data.own[n]=0;modal.close();form.reset();people.value=time.value='';go(2);q.value=n;save()}
+backup.onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download='pioche.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+restore.onchange=async()=>{try{let d=JSON.parse(await restore.files[0].text())
+ if(!d.games.every(g=>Array.isArray(g)&&typeof g[0]==='string'&&g[0]!=='__proto__'&&typeof g[5]==='string'&&g.slice(1,5).every(Number.isFinite)&&(!g[6]||Number.isInteger(g[6]))))throw Error()
+ if(d.own===undefined){for(let g of d.games)if(!base.concat(data.games).some(r=>norm(r[0])===norm(g[0])||g[6]&&r[6]===g[6]))data.games.push(g)}
+ else{if(typeof d.own!=='object'||Array.isArray(d.own)||!Object.values(d.own).every(v=>Number.isInteger(v)&&v>=0&&v<=10)||!d.wish.every(v=>typeof v==='string'))throw Error()
+ if(confirm('Remplacer les données par cette sauvegarde ?'))data=d}
+ go(0);save()}catch{alert('Fichier JSON incompatible')}restore.value=''}
+render()
+</script></html>
